@@ -1,0 +1,87 @@
+.stat-card {
+    background: radial-gradient(circle at top left, #111827, #020617 70%);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-soft);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 150ms ease-out, box-shadow 150ms ease-out,
+      border-color 150ms ease-out;
+  }
+  
+  .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.8);
+    border-color: var(--accent);
+  }
+  
+  .stat-card__title {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0 0 0.35rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  
+  .stat-card__value-row {
+    margin-top: 0.25rem;
+  }
+  
+  .stat-card__value {
+    font-size: 1.8rem;
+    font-weight: 600;
+  }
+  
+  .stat-card__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+  }
+  
+  .stat-card__change {
+    font-weight: 500;
+  }
+  
+  .stat-card--up .stat-card__change {
+    color: #22c55e;
+  }
+  
+  .stat-card--down .stat-card__change {
+    color: #ef4444;
+  }
+  
+  .stat-card--neutral .stat-card__change {
+    color: var(--muted);
+  }
+  
+  .stat-card--skeleton {
+    background: linear-gradient(90deg, #020617, #020617, #111827);
+    background-size: 200% 100%;
+    border-radius: var(--radius-xl);
+    animation: shimmer 1.6s infinite;
+  }
+  
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+  
+  /* accessibilità helper */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }

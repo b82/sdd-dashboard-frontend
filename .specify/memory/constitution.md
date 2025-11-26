@@ -1,50 +1,87 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Dashboard Frontend Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Clean, Readable Code
+Code must be self-documenting with clear naming conventions. Functions and components should have single responsibilities. Prefer explicit over implicit behavior. Use TypeScript for type safety. Write code that reads like prose—if a developer can't understand what code does without comments, refactor it. Comments should explain "why," not "what."
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Feature-Based Structure
+Organize code by feature, not by file type. Each feature module contains its own components, hooks, Redux slices/queries, types, and utilities. Shared code lives in a `shared/` or `common/` directory. Avoid deep nesting—prefer flat structures within features. Example structure: `src/features/users/`, `src/features/dashboard/`, `src/shared/components/`.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Minimal Dependencies, CSS-First Styling
+Prefer native CSS/CSS Modules over JavaScript-based styling solutions. Avoid unnecessary UI libraries—use CSS Grid and Flexbox for layouts. Only add dependencies when they solve a real problem that CSS cannot. When styling is needed, use CSS Modules or plain CSS files co-located with components. Keep the dependency tree lean and auditable.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Accessibility First (NON-NEGOTIABLE)
+All interactive elements must be keyboard navigable. Maintain WCAG AA contrast ratios (4.5:1 for text, 3:1 for UI components). Use semantic HTML elements. Add ARIA labels when semantic HTML isn't sufficient. Test with keyboard-only navigation and screen readers. Form inputs must have associated labels. Focus indicators must be visible and clear.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Redux Toolkit & RTK Query Patterns
+Use Redux Toolkit for all state management. RTK Query handles all API communication—no manual fetch calls in components. Keep slices focused and co-located with features. Use `createSlice` for synchronous state, `createApi` for async data fetching. Prefer RTK Query's caching and invalidation over manual state updates. Selectors should be memoized using `createSelector` when needed.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Environment-Based Configuration
+API URLs and environment-specific values come from environment variables only. Use Vite's `import.meta.env` pattern. Never hardcode API endpoints or configuration values. Provide `.env.example` with all required variables documented. Validate required environment variables at application startup.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Code Organization Standards
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### Feature Module Structure
+Each feature should follow this structure:
+```
+features/[feature-name]/
+  ├── components/
+  ├── hooks/
+  ├── api/          # RTK Query endpoints
+  ├── slice.ts      # Redux slice (if needed)
+  ├── types.ts
+  └── index.ts      # Public exports
+```
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### Shared Code Organization
+```
+shared/
+  ├── components/   # Reusable UI components
+  ├── hooks/        # Shared React hooks
+  ├── utils/        # Pure utility functions
+  ├── types/         # Shared TypeScript types
+  └── api/          # Base API configuration
+```
+
+## State Management Rules
+
+- **Global state**: Only for truly shared application state (auth, theme, etc.)
+- **Feature state**: Keep state local to features when possible
+- **Server state**: Always use RTK Query—never store server responses in Redux slices
+- **Form state**: Use React state or form libraries—avoid Redux for transient form data
+- **URL state**: Use React Router for route-based state
+
+## API Integration Standards
+
+- All API calls go through RTK Query endpoints defined in feature `api/` directories
+- Base API configuration in `shared/api/baseApi.ts`
+- Use TypeScript types for request/response shapes
+- Handle loading and error states consistently using RTK Query hooks
+- Implement proper cache invalidation strategies
+
+## Styling Guidelines
+
+- Use CSS Modules with `.module.css` extension
+- Co-locate styles with components
+- Use CSS custom properties (variables) for theming
+- Prefer CSS Grid for 2D layouts, Flexbox for 1D layouts
+- Mobile-first responsive design approach
+- No inline styles except for dynamic values that can't be expressed in CSS
+
+## Accessibility Checklist
+
+- [ ] All images have alt text
+- [ ] All form inputs have labels
+- [ ] All interactive elements are keyboard accessible
+- [ ] Focus indicators are visible
+- [ ] Color contrast meets WCAG AA standards
+- [ ] ARIA labels used appropriately
+- [ ] Semantic HTML elements used correctly
+- [ ] Page has logical heading hierarchy
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other coding practices and style guides. All pull requests must demonstrate compliance with these principles. When exceptions are necessary, they must be documented with clear justification. Use feature flags for experimental features, not code branches that violate these principles.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-01-27 | **Last Amended**: 2025-01-27

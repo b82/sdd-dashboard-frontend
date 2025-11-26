@@ -1,0 +1,141 @@
+openapi: 3.0.3
+info:
+  title: Dashboard Stats API
+  description: API endpoint for fetching dashboard metrics/KPI data
+  version: 1.0.0
+servers:
+  - url: ${VITE_API_BASE_URL}
+    description: API base URL (configured via environment variable)
+
+paths:
+  /api/stats:
+    get:
+      summary: Get dashboard statistics
+      description: Returns an array of 5-6 KPI metrics for display on the dashboard
+      operationId: getStats
+      tags:
+        - Dashboard
+      responses:
+        '200':
+          description: Successful response with dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStatsResponse'
+              example:
+                stats:
+                  - id: "revenue-monthly"
+                    label: "Monthly Revenue"
+                    value: 48200
+                    unit: "€"
+                    trend: "up"
+                    change: 12.5
+                  - id: "users-active"
+                    label: "Active Users"
+                    value: 1250
+                    unit: null
+                    trend: "up"
+                    change: 8.3
+                  - id: "conversion-rate"
+                    label: "Conversion Rate"
+                    value: 3.2
+                    unit: "%"
+                    trend: "down"
+                    change: -0.5
+                  - id: "orders-today"
+                    label: "Orders Today"
+                    value: 47
+                    unit: null
+                    trend: "neutral"
+                    change: 0
+                  - id: "avg-order-value"
+                    label: "Average Order Value"
+                    value: 125.50
+                    unit: "€"
+                    trend: "up"
+                    change: 5.2
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    DashboardStat:
+      type: object
+      required:
+        - id
+        - label
+        - value
+        - trend
+        - change
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the metric
+          example: "revenue-monthly"
+        label:
+          type: string
+          description: Display title for the metric
+          example: "Monthly Revenue"
+        value:
+          type: number
+          description: The main numeric value to display
+          example: 48200
+        unit:
+          type: string
+          nullable: true
+          description: Optional unit of measurement (e.g., "€", "%", "users")
+          example: "€"
+        trend:
+          type: string
+          enum:
+            - up
+            - down
+            - neutral
+          description: Direction indicator for the metric trend
+          example: "up"
+        change:
+          type: number
+          description: Percentage change value (can be positive, negative, or zero)
+          example: 12.5
+
+    DashboardStatsResponse:
+      type: object
+      required:
+        - stats
+      properties:
+        stats:
+          type: array
+          description: Array of dashboard statistics (typically 5-6 items, but can be 1-10)
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/DashboardStat'
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Failed to fetch dashboard statistics"
+        message:
+          type: string
+          description: Detailed error message
+          example: "Database connection timeout"
+
